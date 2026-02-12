@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Brazil 40 Speedrun</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    html,body{height:100%;margin:0;font-family:'Inter', 'Segoe UI', sans-serif;background:#f8fafc;color:#0f172a;overflow:hidden;}
+    html,body{height:100%;margin:0;font-family:sans-serif;background:#f8fafc;color:#0f172a;overflow:hidden;}
     #map{height:100vh;width:100vw;z-index: 1;}
 
     /* Stats Bar */
-    .info-bar{position:absolute;top:20px;right:20px;background:rgba(15, 23, 42, 0.88);padding:15px;border-radius:12px;display:flex;flex-direction:column;gap:10px;z-index:900;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.1);color:#fff;box-shadow:0 4px 20px rgba(0,0,0,0.2);}
+    .info-bar{position:absolute;top:20px;right:20px;background:rgba(15, 23, 42, 0.9);padding:15px;border-radius:12px;display:flex;flex-direction:column;gap:10px;z-index:900;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.1);color:#fff;}
     .info-item{display:flex;justify-content:space-between;align-items:center;min-width:140px; gap: 20px;}
-    .info-label{font-size:0.65rem;text-transform:uppercase;letter-spacing:1px;opacity:0.7;}
-    .info-value{font-size:1.15rem;font-weight:800;font-variant-numeric: tabular-nums;}
+    .info-label{font-size:0.65rem;text-transform:uppercase;opacity:0.7;}
+    .info-value{font-size:1.15rem;font-weight:800;}
     .status-alive{color:#4ade80;} .status-dead{color:#f87171;}
 
     /* Conveyor Belt System */
@@ -35,7 +35,6 @@
       position: absolute;
       left: 50%;
       transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
-      will-change: transform;
       height: 100%;
     }
     .city-card {
@@ -68,8 +67,7 @@
 
     .overlay{position:fixed;inset:0;background:rgba(15,23,42,0.9);display:flex;align-items:center;justify-content:center;z-index:2000;backdrop-filter:blur(10px);}
     .box{background:#fff;color:#1e293b;padding:40px;border-radius:24px;text-align:center;max-width:380px;}
-    .btn{background:#1e293b;color:#fff;border:none;padding:15px 35px;border-radius:10px;font-weight:700;cursor:pointer;font-size:1.1rem;width:100%;margin-top:20px;transition:0.2s;}
-    .btn:hover{background:#334155;}
+    .btn{background:#1e293b;color:#fff;border:none;padding:15px 35px;border-radius:10px;font-weight:700;cursor:pointer;font-size:1.1rem;width:100%;margin-top:20px;}
   </style>
 </head>
 <body>
@@ -89,8 +87,8 @@
 
   <div id="overlayStart" class="overlay">
     <div class="box">
-      <h1 style="margin-top:0">Brazil Speedrun</h1>
-      <p>Locate 40 major Brazilian cities.<br>Survival limit: <b>100km</b></p>
+      <h1 style="margin:0 0 10px 0">Brazil Speedrun</h1>
+      <p>Locate 40 Brazilian cities.<br>Survival limit: <b>100km</b></p>
       <button id="startBtn" class="btn">Start Mission</button>
     </div>
   </div>
@@ -104,12 +102,96 @@
   </div>
 
   <script>
-    const CITIES = [
-      {name:"São Paulo",coords:[-23.5505,-46.6333]},{name:"Rio de Janeiro",coords:[-22.9068,-43.1729]},{name:"Brasília",coords:[-15.7942,-47.8822]},{name:"Salvador",coords:[-12.9714,-38.5014]},{name:"Fortaleza",coords:[-3.7172,-38.5433]},{name:"Belo Horizonte",coords:[-19.9167,-43.9345]},{name:"Manaus",coords:[-3.1190,-60.0217]},{name:"Curitiba",coords:[-25.4284,-49.2733]},{name:"Recife",coords:[-8.0539,-34.8811]},{name:"Porto Alegre",coords:[-30.0331,-51.23]},{name:"Belém",coords:[-1.4558,-48.4902]},{name:"Goiânia",coords:[-16.6869,-49.2648]},{name:"Guarulhos",coords:[-23.4542,-46.5333]},{name:"Campinas",coords:[-22.9073,-47.0632]},{name:"São Luís",coords:[-2.5307,-44.3068]},{name:"São Gonçalo",coords:[-22.8269,-43.0539]},{name:"Maceió",coords:[-9.6658,-35.735]},{name:"Duque de Caxias",coords:[-22.7858,-43.3117]},{name:"Natal",coords:[-5.7945,-35.211]},{name:"Teresina",coords:[-5.092,-42.8038]},{name:"Campo Grande",coords:[-20.4428,-54.6464]},{name:"São Bernardo do Campo",coords:[-23.6939,-46.565]},{name:"João Pessoa",coords:[-7.1153,-34.8617]},{name:"Nova Iguaçu",coords:[-22.7558,-43.4606]},{name:"Santo André",coords:[-23.6667,-46.5333]},{name:"Osasco",coords:[-23.5325,-46.7917]},{name:"São José dos Campos",coords:[-23.1791,-45.8872]},{name:"Jaboatão dos Guararapes",coords:[-8.1075,-35.015]},{name:"Ribeirão Preto",coords:[-21.1775,-47.8103]},{name:"Uberlândia",coords:[-18.9186,-48.2772]},{name:"Sorocaba",coords:[-23.5017,-47.4581]},{name:"Aracaju",coords:[-10.9472,-37.0731]},{name:"Cuiabá",coords:[-15.601,-56.0974]},{name:"Joinville",coords:[-26.3044,-48.8456]},{name:"Juiz de Fora",coords:[-21.7642,-43.3503]},{name:"Porto Velho",coords:[-8.7612,-63.9039]},{name:"Florianópolis",coords:[-27.5954,-48.548]},{name:"Macapá",coords:[0.0347,-51.0694]},{name:"Rio Branco",coords:[-9.9754,-67.8106]},{name:"Boa Vista",coords:[2.8235,-60.6758]}
-    ].sort(()=>Math.random()-0.5);
+    // 將所有變數與邏輯封裝，確保載入後執行
+    window.onload = function() {
+      const CITIES = [
+        {name:"São Paulo",coords:[-23.5505,-46.6333]},{name:"Rio de Janeiro",coords:[-22.9068,-43.1729]},{name:"Brasília",coords:[-15.7942,-47.8822]},{name:"Salvador",coords:[-12.9714,-38.5014]},{name:"Fortaleza",coords:[-3.7172,-38.5433]},{name:"Belo Horizonte",coords:[-19.9167,-43.9345]},{name:"Manaus",coords:[-3.1190,-60.0217]},{name:"Curitiba",coords:[-25.4284,-49.2733]},{name:"Recife",coords:[-8.0539,-34.8811]},{name:"Porto Alegre",coords:[-30.0331,-51.23]},{name:"Belém",coords:[-1.4558,-48.4902]},{name:"Goiânia",coords:[-16.6869,-49.2648]},{name:"Guarulhos",coords:[-23.4542,-46.5333]},{name:"Campinas",coords:[-22.9073,-47.0632]},{name:"São Luís",coords:[-2.5307,-44.3068]},{name:"São Gonçalo",coords:[-22.8269,-43.0539]},{name:"Maceió",coords:[-9.6658,-35.735]},{name:"Duque de Caxias",coords:[-22.7858,-43.3117]},{name:"Natal",coords:[-5.7945,-35.211]},{name:"Teresina",coords:[-5.092,-42.8038]},{name:"Campo Grande",coords:[-20.4428,-54.6464]},{name:"São Bernardo do Campo",coords:[-23.6939,-46.565]},{name:"João Pessoa",coords:[-7.1153,-34.8617]},{name:"Nova Iguaçu",coords:[-22.7558,-43.4606]},{name:"Santo André",coords:[-23.6667,-46.5333]},{name:"Osasco",coords:[-23.5325,-46.7917]},{name:"São José dos Campos",coords:[-23.1791,-45.8872]},{name:"Jaboatão dos Guararapes",coords:[-8.1075,-35.015]},{name:"Ribeirão Preto",coords:[-21.1775,-47.8103]},{name:"Uberlândia",coords:[-18.9186,-48.2772]},{name:"Sorocaba",coords:[-23.5017,-47.4581]},{name:"Aracaju",coords:[-10.9472,-37.0731]},{name:"Cuiabá",coords:[-15.601,-56.0974]},{name:"Joinville",coords:[-26.3044,-48.8456]},{name:"Juiz de Fora",coords:[-21.7642,-43.3503]},{name:"Porto Velho",coords:[-8.7612,-63.9039]},{name:"Florianópolis",coords:[-27.5954,-48.548]},{name:"Macapá",coords:[0.0347,-51.0694]},{name:"Rio Branco",coords:[-9.9754,-67.8106]},{name:"Boa Vista",coords:[2.8235,-60.6758]}
+      ].sort(()=>Math.random()-0.5);
 
-    let idx=0, score=0, startTime, timer, started=false, answered=false, markers=[], circles=[], gameOver=false, deathCity="";
-    const map = L.map('map',{zoomControl:false, attributionControl: false}).setView([-14.235, -51.925], 4);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_labels_under/{z}/{x}/{y}{r}.png').addTo(map);
+      let idx=0, score=0, startTime, timer, started=false, answered=false, markers=[], circles=[], gameOver=false, deathCity="";
+      
+      const map = L.map('map',{zoomControl:false, attributionControl: false}).setView([-14.235, -51.925], 4);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_labels_under/{z}/{x}/{y}{r}.png').addTo(map);
 
-    const belt = document
+      const belt = document.getElementById('belt');
+      CITIES.forEach((c) => {
+        const el = document.createElement('div');
+        el.className = 'city-card';
+        el.textContent = c.name;
+        belt.appendChild(el);
+      });
+
+      function haversine(a,b){
+        const R=6371;
+        const dLat=(b[0]-a[0])*Math.PI/180, dLon=(b[1]-a[1])*Math.PI/180;
+        const aa=Math.sin(dLat/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLon/2)**2;
+        return R*2*Math.atan2(Math.sqrt(aa),Math.sqrt(1-aa));
+      }
+
+      function updateConveyor() {
+        const offset = -(idx * 320) - 160;
+        belt.style.transform = `translateX(${offset}px)`;
+        const cards = document.querySelectorAll('.city-card');
+        cards.forEach((card, i) => {
+          card.classList.remove('active');
+          if(i === idx) card.classList.add('active');
+        });
+        document.getElementById('progress').textContent = idx + 1;
+      }
+
+      // 核心按鈕監聽
+      document.getElementById('startBtn').onclick = function() {
+        document.getElementById('overlayStart').style.display='none';
+        document.getElementById('statusBox').style.display='flex';
+        started=true; 
+        startTime=Date.now();
+        timer=setInterval(()=>{
+          const d=Date.now()-startTime;
+          document.getElementById('time').textContent=`${String(Math.floor(d/60000)).padStart(2,'0')}:${String(Math.floor((d%60000)/1000)).padStart(2,'0')}`;
+        },1000);
+        updateConveyor();
+      };
+
+      map.on('click', e => {
+        if(!started||answered) return; 
+        answered=true;
+        const city=CITIES[idx], dist=haversine([e.latlng.lat,e.latlng.lng], city.coords);
+        
+        const clickMarker = L.circleMarker([e.latlng.lat,e.latlng.lng],{radius:6,color:'#3b82f6',fillOpacity:0.8, weight:2}).addTo(map);
+        const targetCircle = L.circle(city.coords,{radius:100000,color:'#22c55e',weight:2,fillOpacity:0.15}).addTo(map);
+        const targetMarker = L.marker(city.coords).addTo(map).bindPopup(`<b>${city.name}</b><br>${dist.toFixed(1)} km`).openPopup();
+        
+        markers.push(clickMarker, targetMarker);
+        circles.push(targetCircle);
+
+        if(dist<=100){
+          score += Math.max(10, Math.round(100 - dist));
+          document.getElementById('score').textContent = score;
+        } else if(!gameOver){
+          gameOver = true; deathCity = city.name;
+          const s = document.getElementById('aliveStatus');
+          s.textContent = "OUT"; s.className = "info-value status-dead";
+        }
+        
+        map.flyTo(city.coords, 7, {duration: 0.5});
+        
+        setTimeout(()=>{
+          markers.forEach(x=>map.removeLayer(x)); markers=[];
+          circles.forEach(x=>map.removeLayer(x)); circles=[];
+          idx++;
+          if(idx < CITIES.length) {
+            updateConveyor();
+            answered = false;
+            map.flyTo([-14.235, -51.925], 4, {duration: 0.6});
+          } else {
+            clearInterval(timer);
+            document.getElementById('resTitle').textContent = gameOver ? "Run Failed" : "Brazil Master";
+            document.getElementById('stats').innerHTML = `Score: <b>${score}</b><br>Progress: <b>${idx}/40</b><br>Time: <b>${document.getElementById('time').textContent}</b>`;
+            document.getElementById('endModal').style.display='flex';
+          }
+        }, 1400);
+      });
+    };
+  </script>
+</body>
+</html>
